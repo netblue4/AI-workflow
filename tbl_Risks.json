@@ -151,5 +151,14 @@
     "hs_category": "[18286: Quality Management System]",
     "category_question": "Post-Market Monitoring: Will the live system require continuous monitoring to detect any of the following?\na) Performance drift or data shifts\nb) System degradation over time\nc) Safety incidents or unexpected risks",
     "fk_Harmonised_Standard_IDs": "[18286.21],[18286.22],[18286.23],[18286.24],[18286.25]"
+  },
+  {
+    "pk_Risk_ID": "RISK-018",
+    "fk_AI_Article_ID": "ART-007",
+    "risk_name": "Intended-purpose drift",
+    "risk_description": "Intended-purpose drift — the system is used or behaves outside the intended purpose it was classified against, so the assessed classification, and the risks that follow from it, no longer hold.",
+    "hs_category": "[18228: Risk Management]",
+    "category_question": "Intended-purpose drift: Does the system use a non-deterministic AI model that could operate beyond its declared intended purpose through any of the following? (Applies to every AI system.)\na) The prompt going in, where a user's input moves the use into a tier that was not assessed\nb) The behaviour coming out, where a non-deterministic response falls outside the assessed behaviour\nc) The role, where building on the model shifts the organisation from deployer to provider",
+    "fk_Harmonised_Standard_IDs": "[18228.1],[18286.9],[42001.5],[18229-2.9]"
   }
 ]

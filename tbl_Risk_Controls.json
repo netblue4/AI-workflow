@@ -188,5 +188,31 @@
     "jkImplementationEvidence": "Corrective action records and updated risk and control self-assessment control status in Riskonnect, evidenced through periodic and triggered review outputs (Step 12).",
     "jkAttackVector": null,
     "jkMaturity": null
+  },
+  {
+    "pk_Risk_Control_ID": "[IPB-01]",
+    "fk_Risk_ID": "RISK-018",
+    "fk_Harmonised_Standard_IDs": "[18228.1],[42001.5]",
+    "owasp_ref": "LLM01:2025 Prompt Injection",
+    "control_source": "Engineered",
+    "jkName": "Intended-Purpose Input Guardrail",
+    "jkText": "The system is constrained at the input to the intended purpose declared in Step 1. A fixed system prompt, scope limits and input checks restrict the prompts the system will act on, so a user cannot move the use into a risk tier the assessment did not cover. This treats the reasonably foreseeable misuse that Article 9 requires be assessed, by making the intended-purpose boundary technical rather than advisory.",
+    "jkObjective": "Hold the system to its declared intended purpose at the input, so the prompt cannot move the use into an unassessed risk tier.",
+    "jkImplementationEvidence": "System prompt and scope configuration recorded against the Step 1 use case, the input-filtering ruleset, and Step 7 control-verification confirming the guardrail is active before user access.",
+    "jkAttackVector": "A user prompts a tool approved for a low-risk purpose, for example CV formatting, into a high-risk use such as ranking or scoring candidates that was never assessed.",
+    "jkMaturity": null
+  },
+  {
+    "pk_Risk_Control_ID": "[IPB-02]",
+    "fk_Risk_ID": "RISK-018",
+    "fk_Harmonised_Standard_IDs": "[18229-2.9],[18283.2]",
+    "owasp_ref": "LLM09:2025 Misinformation",
+    "control_source": "Engineered",
+    "jkName": "Intended-Purpose Output Guardrail",
+    "jkText": "The system is constrained at the output to the behaviour it was assessed for. Grounding to approved sources and automated output validation check responses for hallucination, bias and content that falls outside the declared purpose before they reach the user. This treats the accuracy and robustness risks of a non-deterministic model, by catching responses that would otherwise carry the system beyond its assessed behaviour.",
+    "jkObjective": "Hold the system to its assessed behaviour at the output, so a non-deterministic response cannot carry it beyond its declared purpose.",
+    "jkImplementationEvidence": "Grounding and retrieval configuration, the output-validation ruleset and its logs, and Step 7 control-verification confirming the checks are active for the use case.",
+    "jkAttackVector": "A model approved for low-risk summarisation returns a fabricated or biased statement that is relied on as fact, producing a high-risk outcome the assessment did not cover.",
+    "jkMaturity": null
   }
 ]
