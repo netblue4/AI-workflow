@@ -191,6 +191,12 @@
       "risk_id": "RISK-017",
       "risk_name": "Blind post-market operation",
       "question": "Post-Market Monitoring: Will the live system require continuous monitoring to detect any of the following?\na) Performance drift or data shifts\nb) System degradation over time\nc) Safety incidents or unexpected risks"
+    },
+    {
+      "id": "wq18",
+      "risk_id": "RISK-018",
+      "risk_name": "Intended-purpose drift",
+      "question": "Intended-purpose drift: Does the system use a non-deterministic AI model that could operate beyond its declared intended purpose? (Applies to every AI system.)\na) The prompt going in, where a user's input moves the use into a tier that was not assessed\nb) The behaviour coming out, where a non-deterministic response falls outside the assessed behaviour\nc) The role, where building on the model shifts the organisation from deployer to provider"
     }
   ],
   "risks": {
@@ -1021,6 +1027,15 @@
           ]
         }
       ]
+    },
+    "Intended-purpose drift": {
+      "risk_id": "RISK-018",
+      "category": "[18228: Risk Management]",
+      "article": "Article 9",
+      "article_name": "Article 9: Risk Management System",
+      "category_question": "Intended-purpose drift: Does the system use a non-deterministic AI model that could operate beyond its declared intended purpose? (Applies to every AI system.)\na) The prompt going in, where a user's input moves the use into a tier that was not assessed\nb) The behaviour coming out, where a non-deterministic response falls outside the assessed behaviour\nc) The role, where building on the model shifts the organisation from deployer to provider",
+      "risk_description": "Intended-purpose drift — the system is used or behaves outside the intended purpose it was classified against, so the classification, and the risks that follow from it, no longer hold.",
+      "areas": []
     }
   }
 }

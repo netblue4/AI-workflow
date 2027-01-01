@@ -564,7 +564,14 @@
     const wfPanel = _buildWorkflowPanel();
     if (wfPanel) card.appendChild(wfPanel);
 
-    const { mandatory, recommended, excluded, mandN, recN, exclN, step3Done } = _buildConsolidatedList();
+    const { baseline, mandatory, recommended, excluded, baseN, mandN, recN, exclN, step3Done } = _buildConsolidatedList();
+
+    // ── Intended-purpose baseline — always-on floor, above the required set ──
+    if (baseN) {
+      card.appendChild(_makeGroup('baseline', 'Intended-purpose baseline',
+        'Applies to every AI system, whatever its classification. These controls hold the system to its declared intended purpose, and cannot be excluded.',
+        String(baseN), 'progress', baseline));
+    }
 
     // ── Required (mandatory) — group header ──
     if (mandN) {
@@ -785,10 +792,11 @@
   // Split risks into Required (mandatory) and Recommended (optional). Mandatory =
   // legal risks whose article Step 3 marked applicable, plus DPIA privacy risks.
   function _buildConsolidatedList() {
+    const baseline = _el('div', 's5-consol-list');
     const mandatory = _el('div', 's5-consol-list');
     const recommended = _el('div', 's5-consol-list');
     const excluded = _el('div', 's5-consol-list');
-    let mandN = 0, recN = 0, exclN = 0;
+    let baseN = 0, mandN = 0, recN = 0, exclN = 0;
     const step3Done = !!_step3Data?.axis_b?.applicable_articles?.length;
 
     // Pre-select required (article-triggered) risks BEFORE building, so their
@@ -801,6 +809,14 @@
     });
     wqs.forEach(wq => {
       const name = wq.risk_name;
+      const rid = _riskIdByName.get(name) || wq.risk_id;
+      // Intended-purpose baseline — always-on floor, rendered in its own group.
+      if (_isBaselineRisk(rid)) {
+        _wizState.answers[name] = 'yes';
+        baseline.appendChild(_buildRiskPanel(wq, true, { baseline: true }));
+        baseN++;
+        return;
+      }
       // Fully-workflow risks are claimed in the "Already Met By Workflow" panel.
       if (_isFullyWorkflowRisk(_riskIdByName.get(name))) return;
       const artApplicable = _isArticleApplicable(name) === true;
@@ -820,15 +836,18 @@
       mandatory.appendChild(el); mandN++;
     });
 
-    return { mandatory, recommended, excluded, mandN, recN, exclN, step3Done };
+    return { baseline, mandatory, recommended, excluded, baseN, mandN, recN, exclN, step3Done };
   }
 
   // One risk as a gold "question/task" panel: leading select checkbox, risk
   // number, name, article ref, and an applicability status chip. The body is the
   // existing two-step risk assessment (Step A applies? → Step B requirements).
   // `required` flags an article-mandated risk (surfaced in its status chip).
-  function _buildRiskPanel(wq, required) {
+  function _buildRiskPanel(wq, required, opts) {
+    opts = opts || {};
+    const isBaseline = !!opts.baseline;
     const name      = wq.risk_name;
+    if (isBaseline) _wizState.answers[name] = 'yes';
     const riskG     = _legalGuidance.risks?.[name] || {};
     const article   = _getArticleForRisk(name);
     const riskId    = _riskIdByName.get(name) || wq.risk_id || '';
@@ -971,18 +990,22 @@
     };
 
     const btnRow = _el('div', 's5-answer-row');
-    [['yes', '✓ Applies'], ['partially', '~ Partial'], ['no', '✗ Not applicable']].forEach(([val, lbl]) => {
-      const btn = _el('button', `s5-answer-btn s5-answer-btn--${val}${answer0 === val ? ' s5-answer-btn--active' : ''}`);
-      btn.textContent = lbl;
-      btn.addEventListener('click', () => applyAnswer(val));
-      btnRow.appendChild(btn);
-    });
+    if (isBaseline) {
+      btnRow.appendChild(_el('span', 's5-baseline-note', { textContent: 'Always applies — the intended-purpose baseline cannot be excluded.' }));
+    } else {
+      [['yes', '✓ Applies'], ['partially', '~ Partial'], ['no', '✗ Not applicable']].forEach(([val, lbl]) => {
+        const btn = _el('button', `s5-answer-btn s5-answer-btn--${val}${answer0 === val ? ' s5-answer-btn--active' : ''}`);
+        btn.textContent = lbl;
+        btn.addEventListener('click', () => applyAnswer(val));
+        btnRow.appendChild(btn);
+      });
+    }
     body.appendChild(btnRow);
 
     // Challenge control — directly under the answer buttons, so it's visible the
     // moment an override opens it.
-    _challenge = _buildChallengeUI(name, () => _wizState.answers[name]);
-    body.appendChild(_challenge.el);
+    _challenge = isBaseline ? null : _buildChallengeUI(name, () => _wizState.answers[name]);
+    if (_challenge) body.appendChild(_challenge.el);
 
     body.appendChild(stepB);
 
@@ -1001,7 +1024,7 @@
       ref: artId ? WizUtils.artLabel(artId) : '',
       status: answer0 ? BADGE[answer0] : 'Unanswered',
       statusKind: answer0 ? KIND[answer0] : 'todo',
-      check: {
+      check: isBaseline ? null : {
         checked: applies(answer0),
         title: required ? 'Required by your classification — untick to exclude (needs a reason)' : 'Include this risk',
         onChange: (checked) => {
@@ -1117,6 +1140,11 @@
   // are claimed by default and shown in their own panel, mapped to the step that
   // meets them. Identified purely by coverage_type, so the set follows the data.
   function _isWfRef(ref) { return (_hsByRef.get(ref) || {}).coverage_type === 'Workflow'; }
+
+  // The intended-purpose baseline risk — an always-on floor applied to every AI
+  // system regardless of classification, rendered in its own group and not excludable.
+  const _BASELINE_RISK_ID = 'RISK-018';
+  function _isBaselineRisk(riskId) { return riskId === _BASELINE_RISK_ID; }
   // Claim the workflow-met requirements by default (overridable). The governance
   // workflow itself satisfies them, so mark the risk applicable and pre-tick each
   // workflow requirement unless the assessor has already recorded a choice.
